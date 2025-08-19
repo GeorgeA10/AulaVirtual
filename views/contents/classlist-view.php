@@ -1,4 +1,4 @@
-<?php if($_SESSION['userType']=="Administrador"): ?>
+<?php if($_SESSION['userType']=="Administrador" || $_SESSION['userType']=="Docente"): ?>
 <div class="container-fluid">
 	<div class="page-header">
 	  <h1 class="text-titles"><i class="zmdi zmdi-tv-list zmdi-hc-fw"></i> Clases <small>(Listado)</small></h1>

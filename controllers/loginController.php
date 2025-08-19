@@ -1,115 +1,120 @@
 <?php
-	if($actionsRequired){
-		require_once "../models/loginModel.php";
-	}else{ 
-		require_once "./models/loginModel.php";
-	}
+if ($actionsRequired) {
+    require_once "../models/loginModel.php";
+} else {
+    require_once "./models/loginModel.php";
+}
 
-	class loginController extends loginModel{
+class loginController extends loginModel
+{
+    /* Controlador para iniciar sesion */
+    public function login_session_start_controller()
+    {
+        $userName = self::clean_string($_POST['loginUserName']);
+        $userPass = self::clean_string($_POST['loginUserPass']);
 
-		/* Controlador para iniciar sesion - Controller to log in*/
-		public function login_session_start_controller(){
+        $userPass = self::encryption($userPass);
 
-			$userName=self::clean_string($_POST['loginUserName']);
-			$userPass=self::clean_string($_POST['loginUserPass']);
+        $data = [
+            "Usuario" => $userName,
+            "Clave" => $userPass
+        ];
 
-			$userPass=self::encryption($userPass);
+        if ($dataAccount = self::login_session_start_model($data)) {
+            if ($dataAccount->rowCount() == 1) {
+                $row = $dataAccount->fetch();
 
-			$data=[
-				"Usuario"=>$userName,
-				"Clave"=>$userPass
-			];
+                // Iniciar sesión si no está iniciada
+                if (session_status() === PHP_SESSION_NONE) session_start();
 
-			if($dataAccount=self::login_session_start_model($data)){
-				if($dataAccount->rowCount()==1){
-					$row=$dataAccount->fetch();
-					session_start();
-					$_SESSION['userName']=$row['Usuario'];
-					$_SESSION['userType']=$row['Tipo'];
-					$_SESSION['userKey']=$row['Codigo'];
-					$_SESSION['userPrivilege']=$row['Privilegio'];
-					$_SESSION['userToken']=md5(uniqid(mt_rand(), true));
+                $_SESSION['userName'] = $row['Usuario'];
+                $_SESSION['userType'] = $row['Tipo'];
+                $_SESSION['userCode'] = $row['Codigo']; // ✅ Cambiado a userCode
+                $_SESSION['userPrivilege'] = $row['Privilegio'];
+                $_SESSION['userToken'] = md5(uniqid(mt_rand(), true));
 
-					if($row['Tipo']=="Administrador"){
-						$_SESSION['Avatar']="avatar-chef.png";
-						$url=SERVERURL."dashboard/";
-					}elseif($row['Tipo']=="Estudiante"){
-						if($row['Genero']=="Masculino"){
-							$_SESSION['Avatar']="avatar-user-male.png";
-						}else{
-							$_SESSION['Avatar']="avatar-user-female.png";
-						}
-						$url=SERVERURL."home/";
-					}
+                if ($row['Tipo'] == "Administrador") {
+                    $_SESSION['Avatar'] = "avatar-chef.png";
+                    $url = SERVERURL . "dashboard/";
+                } elseif ($row['Tipo'] == "Estudiante") {
+                    $_SESSION['Avatar'] = ($row['Genero'] == "Masculino") ? "avatar-user-male.png" : "avatar-user-female.png";
+                    $url = SERVERURL . "home/";
+                } elseif ($row['Tipo'] == "Docente") {
+                    $_SESSION['Avatar'] = ($row['Genero'] == "Masculino") ? "avatar-teacher-male.png" : "avatar-teacher-female.png";
+                    $url = SERVERURL . "home/";
+                }
 
-					$urlLocation='<script type="text/javascript"> window.location="'.$url.'"; </script>';
-					return $urlLocation;
-				}else{
-					$dataAlert=[
-						"title"=>"Ocurrió un error inesperado",
-						"text"=>"El nombre de usuario y contraseña no son correctos",
-						"type"=>"error"
-					];
-					return self::sweet_alert_single($dataAlert);
-				}
-			}else{
-				$dataAlert=[
-					"title"=>"Ocurrió un error inesperado",
-					"text"=>"No se pudo realizar la petición",
-					"type"=>"error"
-				];
-				return self::sweet_alert_single($dataAlert);
-			}
-		}
+                return '<script type="text/javascript"> window.location="' . $url . '"; </script>';
+            } else {
+                return self::sweet_alert_single([
+                    "title" => "Ocurrió un error inesperado",
+                    "text" => "El nombre de usuario y contraseña no son correctos",
+                    "type" => "error"
+                ]);
+            }
+        } else {
+            return self::sweet_alert_single([
+                "title" => "Ocurrió un error inesperado",
+                "text" => "No se pudo realizar la petición",
+                "type" => "error"
+            ]);
+        }
+    }
 
-		/* Controlador para destruir sesion - Controller to destroy session*/
-		public function login_session_destroy_controller(){
-			$token=$_POST['token'];
-			$data=[
-				"userName"=>$_SESSION['userName'],
-				"userToken"=>$_SESSION['userToken'],
-				"token"=>$token
-			];
-			if(self::login_session_destroy_model($data)){
-				$urlLocation='<script type="text/javascript"> window.location="'.SERVERURL.'login/"; </script>';
-				return $urlLocation;
-			}else{
-				$dataAlert=[
-					"title"=>"Ocurrió un error inesperado",
-					"text"=>"No se pudo cerrar la sesión",
-					"type"=>"error"
-				];
-				return self::sweet_alert_single($dataAlert);
-			}
-		}
+    /* Controlador para destruir sesion */
+    public function login_session_destroy_controller()
+    {
+        $token = $_POST['token'];
+        if (session_status() === PHP_SESSION_NONE) session_start();
 
-		/* Controlador para destruir sesion forzada - Controller to destroy session force*/
-		public function login_session_force_destroy_controller(){
-			$token=$_SESSION['userToken'];
-			$data=[
-				"userName"=>$_SESSION['userName'],
-				"userToken"=>$_SESSION['userToken'],
-				"token"=>$token
-			];
-			if(self::login_session_destroy_model($data)){
-				$urlLocation='<script type="text/javascript"> window.location="'.SERVERURL.'login/"; </script>';
-				return $urlLocation;
-			}else{
-				$dataAlert=[
-					"title"=>"Ocurrió un error inesperado",
-					"text"=>"No se pudo cerrar la sesión",
-					"type"=>"error"
-				];
-				return self::sweet_alert_single($dataAlert);
-			}
-		}
+        $data = [
+            "userName" => $_SESSION['userName'],
+            "userToken" => $_SESSION['userToken'],
+            "token" => $token
+        ];
 
-		/*=== Check Access Controller ====*/
-		public function check_access($userToken, $userVar){
-			if(!isset($userToken) || !isset($userVar)){
-				session_start();
-				session_destroy();
-				return header("Location: ".SERVERURL."login/");
-			}
-		}
-	}
+        if (self::login_session_destroy_model($data)) {
+            return '<script type="text/javascript"> window.location="' . SERVERURL . 'login/"; </script>';
+        } else {
+            return self::sweet_alert_single([
+                "title" => "Ocurrió un error inesperado",
+                "text" => "No se pudo cerrar la sesión",
+                "type" => "error"
+            ]);
+        }
+    }
+
+    /* Controlador para destruir sesion forzada */
+    public function login_session_force_destroy_controller()
+    {
+        if (session_status() === PHP_SESSION_NONE) session_start();
+
+        $token = $_SESSION['userToken'];
+        $data = [
+            "userName" => $_SESSION['userName'],
+            "userToken" => $_SESSION['userToken'],
+            "token" => $token
+        ];
+
+        if (self::login_session_destroy_model($data)) {
+            return '<script type="text/javascript"> window.location="' . SERVERURL . 'login/"; </script>';
+        } else {
+            return self::sweet_alert_single([
+                "title" => "Ocurrió un error inesperado",
+                "text" => "No se pudo cerrar la sesión",
+                "type" => "error"
+            ]);
+        }
+    }
+
+    /*=== Check Access Controller ====*/
+    public function check_access($userToken, $userVar)
+    {
+        if (!isset($userToken) || !isset($userVar)) {
+            if (session_status() === PHP_SESSION_NONE) session_start();
+            session_destroy();
+            header("Location: " . SERVERURL . "login/");
+            exit;
+        }
+    }
+}

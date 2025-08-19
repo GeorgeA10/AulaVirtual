@@ -14,9 +14,11 @@
 			<ul class="full-box list-unstyled text-center">
 				<?php if ($_SESSION['userType'] == "Administrador"): ?>
 					<li>
-						<a href="<?php echo SERVERURL; ?>account/<?php echo $_SESSION['userKey']; ?>/">
+						<a href="<?php echo SERVERURL; ?>account/<?php echo $_SESSION['userCode']; ?>/">
+
 							<i class="zmdi zmdi-settings"></i>
 						</a>
+						
 					</li>
 				<?php endif; ?>
 				<li>
@@ -32,62 +34,64 @@
 		<!-- SideBar Menu -->
 		<ul class="list-unstyled full-box dashboard-sideBar-Menu">
 			<?php if ($_SESSION['userType'] == "Administrador"): ?>
+				<!-- Menú completo para Administrador -->
 				<li>
 					<a href="<?php echo SERVERURL; ?>dashboard/">
 						<i class="zmdi zmdi-view-dashboard zmdi-hc-fw"></i> Inicio
 					</a>
 				</li>
+				<!-- Administradores -->
 				<li>
 					<a href="#!" class="btn-sideBar-SubMenu">
 						<i class="zmdi zmdi-account zmdi-hc-fw"></i> Administradores <i class="zmdi zmdi-caret-down pull-right"></i>
 					</a>
 					<ul class="list-unstyled full-box">
-						<li>
-							<a href="<?php echo SERVERURL; ?>admin/">
-								<i class="zmdi zmdi-account-add zmdi-hc-fw"></i> Nuevo
-							</a>
-						</li>
-						<li>
-							<a href="<?php echo SERVERURL; ?>adminlist/">
-								<i class="zmdi zmdi-accounts zmdi-hc-fw"></i> Listado
-							</a>
-						</li>
+						<li><a href="<?php echo SERVERURL; ?>admin/"><i class="zmdi zmdi-account-add zmdi-hc-fw"></i> Nuevo</a></li>
+						<li><a href="<?php echo SERVERURL; ?>adminlist/"><i class="zmdi zmdi-accounts zmdi-hc-fw"></i> Listado</a></li>
 					</ul>
 				</li>
+				<!-- Estudiantes -->
 				<li>
 					<a href="#!" class="btn-sideBar-SubMenu">
 						<i class="zmdi zmdi-face zmdi-hc-fw"></i> Estudiantes <i class="zmdi zmdi-caret-down pull-right"></i>
 					</a>
 					<ul class="list-unstyled full-box">
-						<li>
-							<a href="<?php echo SERVERURL; ?>student/">
-								<i class="zmdi zmdi-account-circle zmdi-hc-fw"></i> Nuevo
-							</a>
-						</li>
-						<li>
-							<a href="<?php echo SERVERURL; ?>studentlist/">
-								<i class="zmdi zmdi-male-female zmdi-hc-fw"></i> Listado
-							</a>
-						</li>
+						<li><a href="<?php echo SERVERURL; ?>student/"><i class="zmdi zmdi-account-circle zmdi-hc-fw"></i> Nuevo</a></li>
+						<li><a href="<?php echo SERVERURL; ?>studentlist/"><i class="zmdi zmdi-male-female zmdi-hc-fw"></i> Listado</a></li>
 					</ul>
 				</li>
-
+				<!-- Docentes -->
 				<li>
 					<a href="#!" class="btn-sideBar-SubMenu">
 						<i class="zmdi zmdi-male-alt zmdi-hc-fw"></i> Docentes <i class="zmdi zmdi-caret-down pull-right"></i>
 					</a>
 					<ul class="list-unstyled full-box">
-						<li>
-							<a href="<?php echo SERVERURL; ?>teacher/">
-								<i class="zmdi zmdi-account-circle zmdi-hc-fw"></i> Nuevo
-							</a>
-						</li>
-						<li>
-							<a href="<?php echo SERVERURL; ?>teacherlist/">
-								<i class="zmdi zmdi-male-female zmdi-hc-fw"></i> Listado
-							</a>
-						</li>
+						<li><a href="<?php echo SERVERURL; ?>teacher/"><i class="zmdi zmdi-account-circle zmdi-hc-fw"></i> Nuevo</a></li>
+						<li><a href="<?php echo SERVERURL; ?>teacherlist/"><i class="zmdi zmdi-male-female zmdi-hc-fw"></i> Listado</a></li>
 					</ul>
+				</li>
+				<!-- Clases -->
+				<li>
+					<a href="#!" class="btn-sideBar-SubMenu">
+						<i class="zmdi zmdi-videocam zmdi-hc-fw"></i> Clases <i class="zmdi zmdi-caret-down pull-right"></i>
+					</a>
+					<ul class="list-unstyled full-box">
+						<li><a href="<?php echo SERVERURL; ?>class/"><i class="zmdi zmdi-tv-alt-play zmdi-hc-fw"></i> Nueva</a></li>
+						<li><a href="<?php echo SERVERURL; ?>classlist/"><i class="zmdi zmdi-tv-list zmdi-hc-fw"></i> Listado</a></li>
+					</ul>
+				</li>
+			<?php elseif ($_SESSION['userType'] == "Docente"): ?>
+				<!-- Menú para Docente -->
+				<li>
+					<a href="<?php echo SERVERURL; ?>teacherd/">
+						<i class="zmdi zmdi-view-dashboard zmdi-hc-fw"></i> Inicio
+					</a>
+				</li>
+
+				<li>
+					<a href="<?php echo SERVERURL; ?>tareas/">
+						<i class="zmdi zmdi-assignment zmdi-hc-fw"></i> Tareas
+					</a>
 				</li>
 
 				<li>
@@ -95,19 +99,13 @@
 						<i class="zmdi zmdi-videocam zmdi-hc-fw"></i> Clases <i class="zmdi zmdi-caret-down pull-right"></i>
 					</a>
 					<ul class="list-unstyled full-box">
-						<li>
-							<a href="<?php echo SERVERURL; ?>class/">
-								<i class="zmdi zmdi-tv-alt-play zmdi-hc-fw"></i> Nueva
-							</a>
-						</li>
-						<li>
-							<a href="<?php echo SERVERURL; ?>classlist/">
-								<i class="zmdi zmdi-tv-list zmdi-hc-fw"></i> Listado
-							</a>
-						</li>
+						<li><a href="<?php echo SERVERURL; ?>class/"><i class="zmdi zmdi-tv-alt-play zmdi-hc-fw"></i> Nueva</a></li>
+						<li><a href="<?php echo SERVERURL; ?>classlist/"><i class="zmdi zmdi-tv-list zmdi-hc-fw"></i> Listado</a></li>
 					</ul>
 				</li>
+
 			<?php else: ?>
+				<!-- Menú para Estudiante -->
 				<li>
 					<a href="<?php echo SERVERURL; ?>home/">
 						<i class="zmdi zmdi-view-dashboard zmdi-hc-fw"></i> Inicio
@@ -121,6 +119,11 @@
 				<li>
 					<a href="<?php echo SERVERURL; ?>videolist/">
 						<i class="zmdi zmdi-tv-list zmdi-hc-fw"></i> Listado de clases
+					</a>
+				</li>
+				<li>
+					<a href="<?php echo SERVERURL; ?>tareaslist/">
+						<i class="zmdi zmdi-tv-list zmdi-hc-fw"></i> Tareas
 					</a>
 				</li>
 			<?php endif; ?>

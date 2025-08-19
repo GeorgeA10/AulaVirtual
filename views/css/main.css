@@ -69,7 +69,7 @@ body, html{
 	max-width: 300px;
 	padding: 15px;
 	border-radius: 5px;
-	background-color: rgba(3,169,244,.8);
+	background-color: #072d3e;
 }
 .containerLogin{
 	height: 100%;
@@ -101,11 +101,11 @@ body, html{
 .dashboard-sideBar-ct{
 	position: relative;
 	height: 100%;
-	background-color: #0288d1;
+	background-color: #072d3e;
 	padding: 0 10px;
 	padding-bottom: 30px;
 	overflow-y: scroll;
-	scrollbar-color: rgba(0,0,0,.2) #0288d1;
+	scrollbar-color: rgba(0,0,0,.2) #020d12;
 	scrollbar-width: thin;
 }
 .dashboard-sideBar-title,
